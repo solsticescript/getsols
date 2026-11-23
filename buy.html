@@ -101,14 +101,21 @@
     text-decoration: none;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     letter-spacing: -0.02em;
     transition: transform 0.3s ease;
   }
 
   .logo:hover { transform: scale(1.05); }
 
-  /* Spinning Gradient Effect */
+  .logo img {
+    height: 36px;
+    width: auto;
+    display: block;
+    filter: drop-shadow(0 0 8px rgba(255, 143, 171, 0.45));
+  }
+
+  /* Spinning Gradient Effect (text fallback) */
   .logo span {
     background: linear-gradient(90deg, #ff8fab, #ff477e, #d94f70, #ff8fab);
     background-size: 300% auto;
@@ -197,6 +204,23 @@
   .payment-header p {
     color: var(--text-muted);
     font-size: 0.95rem;
+  }
+
+  /* ---------- PRODUCT BANNER (above summary) ---------- */
+  .product-banner {
+    margin-bottom: 20px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: rgba(255, 143, 171, 0.03);
+    box-shadow: 0 8px 24px -10px rgba(255, 71, 126, 0.25);
+  }
+
+  .product-banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
   }
 
   /* ---------- SUMMARY ---------- */
@@ -460,7 +484,10 @@
 
 <div class="container">
   <nav>
-    <a href="/" class="logo">get<span>sols</span></a>
+    <a href="/" class="logo">
+      <img src="https://i.imgur.com/R3LT4eu.png" alt="getsols logo" />
+      <span>getsols</span>
+    </a>
     <ul class="nav-links">
       <li><a href="https://getsols.xyz">script</a></li>
       <li><a href="https://discord.gg/edzNYVPmc3" target="_blank">discord</a></li>
@@ -473,6 +500,11 @@
     <div class="payment-header">
       <h1>checkout</h1>
       <p>select a payment method</p>
+    </div>
+
+    <!-- Product Banner (above product summary) -->
+    <div class="product-banner">
+      <img src="https://i.imgur.com/Sh0JT5i.png" alt="Product preview" />
     </div>
 
     <div class="summary">
