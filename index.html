@@ -98,35 +98,36 @@
       padding-bottom: 6rem;
     }
 
+    /* The new styled logo pill from your screenshot */
     .logo {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--text-dark);
-      text-decoration: none;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      letter-spacing: -0.02em;
-      transition: transform 0.3s ease;
+      gap: 10px;
+      padding: 6px 16px 6px 6px;
+      background-color: rgba(35, 25, 30, 0.6); /* Dark, slightly tinted background */
+      border-radius: 50px;
+      text-decoration: none;
+      transition: transform 0.3s ease, background-color 0.3s ease;
+      backdrop-filter: blur(10px);
     }
 
     .logo:hover {
-      transform: scale(1.05);
+      transform: scale(1.03);
+      background-color: rgba(45, 35, 40, 0.8);
     }
 
-    /* Spinning Gradient Effect for .xyz */
-    .logo span {
-      background: linear-gradient(90deg, #ff8fab, #ff477e, #d94f70, #ff8fab);
-      background-size: 300% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: shine 3s linear infinite;
-      text-shadow: 0 0 15px rgba(255, 143, 171, 0.4);
+    .logo img {
+      height: 28px;
+      width: 28px;
+      border-radius: 50%;
+      display: block;
     }
 
-    @keyframes shine {
-      to { background-position: 300% center; }
+    .logo-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      letter-spacing: -0.01em;
     }
 
     .nav-links {
@@ -208,6 +209,24 @@
       font-weight: 500;
       margin-bottom: 4rem;
       display: block;
+    }
+
+    /* ---------- PRODUCT BANNER ---------- */
+    .product-banner {
+      max-width: 350px;
+      margin: 0 auto 1.5rem;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: rgba(255, 143, 171, 0.03);
+      box-shadow: 0 8px 24px -10px rgba(255, 71, 126, 0.25);
+    }
+
+    .product-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: cover;
     }
 
     /* ---------- PRICING CARD ---------- */
@@ -339,8 +358,10 @@
   <div class="container">
     <!-- HEADER -->
     <header>
+      <!-- Updated Logo Pill -->
       <a href="#" class="logo">
-        getsols<span>.xyz</span>
+        <img src="https://i.imgur.com/R3LT4eu.png" alt="getsols logo" />
+        <span class="logo-text">getsols.xyz</span>
       </a>
       <nav class="nav-links">
         <a href="#pricing">Pricing</a>
@@ -353,6 +374,11 @@
       <h1>sol is too <span>powerful</span><br>to be free.</h1>
       <p>highest quality cheap scripts for many games.</p>
       <span class="highlight-text">getsols is the highest</span>
+
+      <!-- Product Banner (above card) -->
+      <div class="product-banner">
+        <img src="https://i.imgur.com/Sh0JT5i.png" alt="Product preview" />
+      </div>
 
       <!-- CARD -->
       <div class="pricing-grid">
