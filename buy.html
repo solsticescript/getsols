@@ -16,13 +16,16 @@
     --text-main: #e5e5e7;
     --text-muted: #88888d;
     --text-dark: #ffffff;
-    
+
     --pink-primary: #ff8fab;
     --pink-hover: #ff6b8e;
+    --pink-soft: #ffb3c6;
     --radius-lg: 24px;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
 
   body {
     font-family: 'Outfit', sans-serif;
@@ -33,51 +36,243 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    position: relative;
   }
 
-  /* ---------- BACKGROUND EFFECTS ---------- */
-  body::before {
-    content: '';
+  /* ============================================ */
+  /* BACKGROUND STACK                              */
+  /* ============================================ */
+
+  .bg-aurora {
     position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+    inset: 0;
+    z-index: -8;
+    background:
+      radial-gradient(ellipse 80% 55% at 15% -10%, rgba(255, 71, 126, 0.20), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 0%, rgba(255, 143, 171, 0.14), transparent 55%),
+      radial-gradient(ellipse 90% 60% at 50% 110%, rgba(255, 71, 126, 0.16), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 60%, rgba(190, 60, 130, 0.10), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 0% 70%, rgba(255, 120, 160, 0.08), transparent 60%),
+      linear-gradient(180deg, #070708 0%, #050505 40%, #060506 70%, #080607 100%);
     pointer-events: none;
+  }
+
+  .bg-conic {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 160vmax;
+    height: 160vmax;
+    z-index: -7;
+    transform: translate(-50%, -50%);
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      rgba(255, 71, 126, 0.06) 60deg,
+      transparent 120deg,
+      rgba(255, 143, 171, 0.05) 200deg,
+      transparent 280deg,
+      rgba(255, 71, 126, 0.06) 340deg,
+      transparent 360deg
+    );
+    animation: conic-spin 40s linear infinite;
+    pointer-events: none;
+    filter: blur(60px);
+  }
+
+  @keyframes conic-spin {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  .bg-curtains {
+    position: fixed;
+    inset: 0;
+    z-index: -6;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0.7;
+  }
+
+  .curtain {
+    position: absolute;
+    top: -20%;
+    width: 45%;
+    height: 140%;
+    filter: blur(70px);
+    border-radius: 50%;
+    mix-blend-mode: screen;
+  }
+
+  .curtain-1 {
+    left: -10%;
+    background: linear-gradient(180deg, rgba(255, 71, 126, 0.16), transparent 70%);
+    animation: curtain-sway 18s ease-in-out infinite;
+  }
+
+  .curtain-2 {
+    right: -10%;
+    background: linear-gradient(180deg, rgba(255, 143, 171, 0.12), transparent 70%);
+    animation: curtain-sway 24s ease-in-out infinite reverse;
+  }
+
+  .curtain-3 {
+    left: 30%;
+    background: linear-gradient(180deg, rgba(200, 60, 140, 0.08), transparent 70%);
+    animation: curtain-sway 30s ease-in-out infinite;
+    animation-delay: -8s;
+  }
+
+  @keyframes curtain-sway {
+    0%, 100% { transform: translateX(0) skewX(0deg); }
+    50% { transform: translateX(80px) skewX(6deg); }
+  }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: -5;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 75% 60% at 50% 45%, #000 30%, transparent 85%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 45%, #000 30%, transparent 85%);
+    pointer-events: none;
+  }
+
+  .bokeh {
+    position: fixed;
+    border-radius: 50%;
+    z-index: -4;
+    pointer-events: none;
+    filter: blur(2px);
+    opacity: 0;
+    animation: bokeh-rise linear infinite;
+  }
+
+  @keyframes bokeh-rise {
+    0% { transform: translateY(20vh) scale(0.6); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-120vh) scale(1.1); opacity: 0; }
+  }
+
+  .bg-beams {
+    position: fixed;
+    inset: 0;
+    z-index: -4;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0.35;
+  }
+
+  .beam {
+    position: absolute;
+    top: -50%;
+    width: 1px;
+    height: 200%;
+    background: linear-gradient(180deg, transparent, rgba(255, 143, 171, 0.4), transparent);
+    transform: rotate(25deg);
+    animation: beam-drift 12s ease-in-out infinite;
+  }
+
+  .beam-1 { left: 20%; animation-delay: 0s; }
+  .beam-2 { left: 45%; animation-delay: -4s; opacity: 0.6; }
+  .beam-3 { left: 70%; animation-delay: -8s; opacity: 0.4; }
+
+  @keyframes beam-drift {
+    0%, 100% { transform: rotate(25deg) translateX(0); opacity: 0.1; }
+    50% { transform: rotate(25deg) translateX(60px); opacity: 0.6; }
+  }
+
+  .bg-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    pointer-events: none;
+    background: radial-gradient(ellipse 110% 85% at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+  }
+
+  .bg-noise {
+    position: fixed;
+    inset: 0;
     z-index: 10;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+
+  .bg-scanlines {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    opacity: 0.03;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.6) 0px,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    animation: scanline-move 8s linear infinite;
+  }
+
+  @keyframes scanline-move {
+    to { background-position: 0 3px; }
+  }
+
+  #particles {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
   }
 
   .ambient-orb {
     position: fixed;
     border-radius: 50%;
-    filter: blur(100px);
-    z-index: -1;
-    opacity: 0.5;
+    filter: blur(110px);
+    z-index: -3;
     pointer-events: none;
+    will-change: transform;
   }
 
   .orb-1 {
-    top: -10%;
-    left: 10%;
-    width: 40vw;
-    height: 40vh;
-    background: rgba(255, 71, 126, 0.15);
-    animation: float 12s ease-in-out infinite;
+    top: -12%;
+    left: 6%;
+    width: 42vw;
+    height: 42vh;
+    background: rgba(255, 71, 126, 0.22);
+    animation: float 14s ease-in-out infinite;
   }
 
   .orb-2 {
-    bottom: -10%;
-    right: 10%;
-    width: 35vw;
-    height: 35vh;
-    background: rgba(255, 143, 171, 0.1);
-    animation: float 15s ease-in-out infinite reverse;
+    bottom: -14%;
+    right: 4%;
+    width: 38vw;
+    height: 38vh;
+    background: rgba(255, 143, 171, 0.16);
+    animation: float 18s ease-in-out infinite reverse;
+  }
+
+  .orb-3 {
+    top: 38%;
+    left: 48%;
+    width: 30vw;
+    height: 30vh;
+    background: rgba(200, 60, 140, 0.10);
+    animation: float 22s ease-in-out infinite;
   }
 
   @keyframes float {
-    0% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(50px, -50px) scale(1.1); }
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(50px, -50px) scale(1.12); }
     100% { transform: translate(0, 0) scale(1); }
   }
 
+  /* ---------- CONTENT ---------- */
   .container {
     width: min(720px, 92%);
     margin: 0 auto;
@@ -115,19 +310,20 @@
     filter: drop-shadow(0 0 8px rgba(255, 143, 171, 0.45));
   }
 
-  /* Spinning Gradient Effect (text fallback) */
+  /* Cloud-gradient logo text */
   .logo span {
-    background: linear-gradient(90deg, #ff8fab, #ff477e, #d94f70, #ff8fab);
+    background: linear-gradient(135deg, #ffffff 0%, #ffe4ed 35%, #ff8fab 65%, #ff477e 100%);
     background-size: 300% auto;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: shine 3s linear infinite;
-    text-shadow: 0 0 15px rgba(255, 143, 171, 0.4);
+    animation: shine 4s linear infinite;
+    filter: drop-shadow(0 0 10px rgba(255, 143, 171, 0.4));
   }
 
   @keyframes shine {
-    to { background-position: 300% center; }
+    0% { background-position: 0% center; }
+    100% { background-position: 300% center; }
   }
 
   .nav-links {
@@ -174,17 +370,20 @@
   .payment-card {
     width: 100%;
     max-width: 440px;
-    background: var(--surface);
+    background: linear-gradient(180deg, rgba(20, 20, 23, 0.92) 0%, rgba(12, 12, 14, 0.96) 100%);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     padding: 2.5rem 2rem;
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.02) inset;
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    backdrop-filter: blur(8px);
   }
 
   .payment-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 25px 50px -12px rgba(255, 71, 126, 0.15);
+    box-shadow: 0 25px 50px -12px rgba(255, 71, 126, 0.22),
+                0 0 0 1px rgba(255, 143, 171, 0.12) inset;
     border-color: rgba(255, 143, 171, 0.3);
   }
 
@@ -197,8 +396,12 @@
     font-size: 1.8rem;
     font-weight: 800;
     letter-spacing: -0.03em;
-    color: var(--text-dark);
     margin-bottom: 6px;
+    background: linear-gradient(135deg, #ffffff 0%, #ffc1d4 45%, #ff477e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 12px rgba(255, 71, 126, 0.3));
   }
 
   .payment-header p {
@@ -206,14 +409,15 @@
     font-size: 0.95rem;
   }
 
-  /* ---------- PRODUCT BANNER (above summary) ---------- */
+  /* ---------- PRODUCT BANNER ---------- */
   .product-banner {
     margin-bottom: 20px;
     border-radius: 14px;
     overflow: hidden;
     border: 1px solid var(--border);
     background: rgba(255, 143, 171, 0.03);
-    box-shadow: 0 8px 24px -10px rgba(255, 71, 126, 0.25);
+    box-shadow: 0 8px 24px -10px rgba(255, 71, 126, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.02) inset;
   }
 
   .product-banner img {
@@ -244,7 +448,11 @@
   .summary-price {
     font-size: 1.2rem;
     font-weight: 700;
-    color: var(--pink-primary);
+    background: linear-gradient(135deg, #ffffff 0%, #ffc1d4 40%, #ff477e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 8px rgba(255, 71, 126, 0.35));
   }
 
   /* ---------- METHODS ---------- */
@@ -329,7 +537,7 @@
     background: var(--surface);
     border-radius: 50%;
   }
-  
+
   .method:has(input:checked) {
     border-color: var(--pink-primary);
     background: rgba(255, 143, 171, 0.05);
@@ -434,7 +642,6 @@
     box-shadow: 0 10px 20px -5px rgba(255, 107, 142, 0.4);
   }
 
-  /* Button Shine */
   .btn-primary::after {
     content: '';
     position: absolute;
@@ -473,14 +680,35 @@
     color: var(--text-muted);
     font-size: 0.8rem;
     border-top: 1px solid var(--border);
+    position: relative;
+    z-index: 2;
   }
 </style>
 </head>
 <body>
 
-<!-- Background Effects -->
+<!-- ===== BACKGROUND LAYERS ===== -->
+<div class="bg-aurora"></div>
+<div class="bg-conic"></div>
+<div class="bg-curtains">
+  <div class="curtain curtain-1"></div>
+  <div class="curtain curtain-2"></div>
+  <div class="curtain curtain-3"></div>
+</div>
+<div class="bg-grid"></div>
+<div class="bg-beams">
+  <div class="beam beam-1"></div>
+  <div class="beam beam-2"></div>
+  <div class="beam beam-3"></div>
+</div>
+<canvas id="particles"></canvas>
+<div class="bg-vignette"></div>
+<div class="bg-scanlines"></div>
+<div class="bg-noise"></div>
+
 <div class="ambient-orb orb-1"></div>
 <div class="ambient-orb orb-2"></div>
+<div class="ambient-orb orb-3"></div>
 
 <div class="container">
   <nav>
@@ -502,7 +730,6 @@
       <p>select a payment method</p>
     </div>
 
-    <!-- Product Banner (above product summary) -->
     <div class="product-banner">
       <img src="https://i.imgur.com/Sh0JT5i.png" alt="Product preview" />
     </div>
@@ -513,9 +740,8 @@
     </div>
 
     <div class="methods-label">payment method</div>
-    
+
     <div class="payment-methods">
-      <!-- PayPal -->
       <label class="method">
         <input type="radio" name="payment" value="paypal" checked>
         <div class="method-content">
@@ -527,7 +753,6 @@
         </div>
       </label>
 
-      <!-- Crypto -->
       <label class="method">
         <input type="radio" name="payment" value="crypto">
         <div class="method-content">
@@ -539,7 +764,6 @@
         </div>
       </label>
 
-      <!-- Roblox Giftcard -->
       <label class="method">
         <input type="radio" name="payment" value="giftcard-roblox">
         <div class="method-content">
@@ -551,7 +775,6 @@
         </div>
       </label>
 
-      <!-- PayPal Giftcard -->
       <label class="method">
         <input type="radio" name="payment" value="giftcard-paypal">
         <div class="method-content">
@@ -564,31 +787,28 @@
       </label>
     </div>
 
-    <!-- PayPal Details -->
     <div class="details-box active" id="paypalDetails">
       <div class="detail-label">paypal email</div>
       <div class="detail-address" onclick="copyText(this)">M.Chauviere@proton.me</div>
       <div class="detail-hint">send as friends and family ONLY.</div>
     </div>
 
-    <!-- Crypto Details -->
     <div class="details-box" id="cryptoDetails">
       <div class="detail-label">btc</div>
       <div class="detail-address" onclick="copyText(this)">bc1qwa5rc9st9pjrvw8jar2n8rkmqk7r9fqepygngj</div>
-      
+
       <div class="detail-label" style="margin-top: 16px;">eth</div>
       <div class="detail-address" onclick="copyText(this)">0x6da46e3645d90229e54A76536169102AdcB93510</div>
-      
+
       <div class="detail-label" style="margin-top: 16px;">ltc</div>
       <div class="detail-address" onclick="copyText(this)">LNG42c1qw3UWvqZuCQHuGTvvHnoMtzaq33</div>
 
       <div class="detail-label" style="margin-top: 16px;">sol</div>
       <div class="detail-address" onclick="copyText(this)">2QxrbPYZxkaeM8tssjcPGyndDcVGPqbE5jYzrdzhDVeZ</div>
-      
+
       <div class="detail-hint">click address to copy</div>
     </div>
 
-    <!-- Roblox Giftcard Details -->
     <div class="details-box" id="giftcard-robloxDetails">
       <div class="disclaimer">Note: giftcard purchases will cost slightly more than the base price to cover the cost of the giftcard.</div>
       <div class="detail-label">roblox giftcard</div>
@@ -596,7 +816,6 @@
       <div class="detail-hint">open a discord ticket with the code after purchasing.</div>
     </div>
 
-    <!-- PayPal Giftcard Details -->
     <div class="details-box" id="giftcard-paypalDetails">
       <div class="disclaimer">Note: giftcard purchases will cost slightly more than the base price to cover the cost of the giftcard.</div>
       <div class="detail-label">paypal giftcard</div>
@@ -616,6 +835,128 @@
 </footer>
 
 <script>
+  /* ---------- BOKEH BLOBS ---------- */
+  const bokehColors = [
+    'rgba(255, 143, 171, 0.5)',
+    'rgba(255, 71, 126, 0.45)',
+    'rgba(255, 200, 215, 0.4)',
+    'rgba(200, 60, 140, 0.35)'
+  ];
+
+  function spawnBokeh() {
+    const el = document.createElement('div');
+    el.className = 'bokeh';
+    const size = Math.random() * 60 + 20;
+    const color = bokehColors[Math.floor(Math.random() * bokehColors.length)];
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.bottom = '-10vh';
+    el.style.background = `radial-gradient(circle at 35% 35%, ${color}, transparent 70%)`;
+    el.style.animationDuration = (Math.random() * 18 + 18) + 's';
+    el.style.animationDelay = (Math.random() * -30) + 's';
+    document.body.appendChild(el);
+  }
+
+  for (let i = 0; i < 18; i++) spawnBokeh();
+
+  /* ---------- PARTICLE FIELD WITH CONNECTIONS ---------- */
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let width, height, particles = [];
+  const PINK = '255, 143, 171';
+  const PINK_DEEP = '255, 71, 126';
+  const WHITE = '255, 255, 255';
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+
+  function createParticles() {
+    const count = Math.min(120, Math.floor((width * height) / 16000));
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      const roll = Math.random();
+      const isPink = roll > 0.35;
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.8 + 0.4,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        alpha: Math.random() * 0.45 + 0.1,
+        color: isPink ? (Math.random() > 0.5 ? PINK : PINK_DEEP) : WHITE,
+        twinkle: Math.random() * Math.PI * 2,
+        twinkleSpeed: Math.random() * 0.025 + 0.005
+      });
+    }
+  }
+
+  const LINK_DIST = 110;
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < particles.length; i++) {
+      const a = particles[i];
+      for (let j = i + 1; j < particles.length; j++) {
+        const b = particles[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < LINK_DIST) {
+          const opacity = (1 - dist / LINK_DIST) * 0.12;
+          ctx.strokeStyle = `rgba(255, 143, 171, ${opacity})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.twinkle += p.twinkleSpeed;
+
+      if (p.x < -10) p.x = width + 10;
+      if (p.x > width + 10) p.x = -10;
+      if (p.y < -10) p.y = height + 10;
+      if (p.y > height + 10) p.y = -10;
+
+      const a = p.alpha * (0.6 + 0.4 * Math.sin(p.twinkle));
+
+      const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 6);
+      grad.addColorStop(0, `rgba(${p.color}, ${a})`);
+      grad.addColorStop(1, `rgba(${p.color}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = `rgba(${p.color}, ${Math.min(1, a * 1.6)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => {
+    resize();
+    createParticles();
+  });
+
+  resize();
+  createParticles();
+  draw();
+
+  /* ---------- PAYMENT LOGIC ---------- */
   const boxes = {
     'paypal': document.getElementById('paypalDetails'),
     'crypto': document.getElementById('cryptoDetails'),
@@ -625,27 +966,22 @@
 
   const radioButtons = document.querySelectorAll('input[name="payment"]');
 
-  // Show/hide details based on selection
   radioButtons.forEach(radio => {
     radio.addEventListener('change', (e) => {
-      // Hide all
       Object.values(boxes).forEach(box => box.classList.remove('active'));
-      
-      // Show selected
       if (boxes[e.target.value]) {
         boxes[e.target.value].classList.add('active');
       }
     });
   });
 
-  // Copy addresses to clipboard
   function copyText(element) {
     const text = element.innerText;
     navigator.clipboard.writeText(text).then(() => {
       const originalText = element.innerText;
       element.innerText = 'copied!';
       element.style.color = 'var(--pink-primary)';
-      
+
       setTimeout(() => {
         element.innerText = originalText;
         element.style.color = 'var(--text-dark)';
@@ -653,10 +989,9 @@
     });
   }
 
-  // Handle Pay button
   document.getElementById('payBtn').addEventListener('click', () => {
     const selected = document.querySelector('input[name="payment"]:checked').value;
-    
+
     if (selected === 'paypal') {
       alert('please send $4.00 to M.Chauviere@proton.me via friends and family, then open a discord ticket to confirm.');
     } else if (selected === 'crypto') {
