@@ -22,10 +22,16 @@
       --text-main: #e5e5e7;
       --text-muted: #88888d;
       --text-dark: #ffffff;
-      
+
       --pink-primary: #ff8fab;
       --pink-hover: #ff6b8e;
+      --pink-soft: #ffb3c6;
+      --pink-glow: rgba(255, 71, 126, 0.4);
       --radius-lg: 24px;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -35,53 +41,260 @@
       line-height: 1.5;
       overflow-x: hidden;
       min-height: 100vh;
+      position: relative;
     }
 
-    /* ---------- BACKGROUND EFFECTS ---------- */
-    /* Static Noise Overlay */
-    body::before {
-      content: '';
+    /* ============================================ */
+    /* BACKGROUND STACK                              */
+    /* ============================================ */
+
+    /* 1. Base aurora wash */
+    .bg-aurora {
       position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+      inset: 0;
+      z-index: -8;
+      background:
+        radial-gradient(ellipse 80% 55% at 15% -10%, rgba(255, 71, 126, 0.20), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 85% 0%, rgba(255, 143, 171, 0.14), transparent 55%),
+        radial-gradient(ellipse 90% 60% at 50% 110%, rgba(255, 71, 126, 0.16), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 100% 60%, rgba(190, 60, 130, 0.10), transparent 60%),
+        radial-gradient(ellipse 50% 35% at 0% 70%, rgba(255, 120, 160, 0.08), transparent 60%),
+        linear-gradient(180deg, #070708 0%, #050505 40%, #060506 70%, #080607 100%);
       pointer-events: none;
-      z-index: 10;
     }
 
-    /* Floating Ambient Orbs */
+    /* 2. Rotating conic glow */
+    .bg-conic {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 160vmax;
+      height: 160vmax;
+      z-index: -7;
+      transform: translate(-50%, -50%);
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(255, 71, 126, 0.06) 60deg,
+        transparent 120deg,
+        rgba(255, 143, 171, 0.05) 200deg,
+        transparent 280deg,
+        rgba(255, 71, 126, 0.06) 340deg,
+        transparent 360deg
+      );
+      animation: conic-spin 40s linear infinite;
+      pointer-events: none;
+      filter: blur(60px);
+    }
+
+    @keyframes conic-spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* 3. Animated aurora curtains */
+    .bg-curtains {
+      position: fixed;
+      inset: 0;
+      z-index: -6;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.7;
+    }
+
+    .curtain {
+      position: absolute;
+      top: -20%;
+      width: 45%;
+      height: 140%;
+      filter: blur(70px);
+      border-radius: 50%;
+      mix-blend-mode: screen;
+    }
+
+    .curtain-1 {
+      left: -10%;
+      background: linear-gradient(180deg, rgba(255, 71, 126, 0.16), transparent 70%);
+      animation: curtain-sway 18s ease-in-out infinite;
+    }
+
+    .curtain-2 {
+      right: -10%;
+      background: linear-gradient(180deg, rgba(255, 143, 171, 0.12), transparent 70%);
+      animation: curtain-sway 24s ease-in-out infinite reverse;
+    }
+
+    .curtain-3 {
+      left: 30%;
+      background: linear-gradient(180deg, rgba(200, 60, 140, 0.08), transparent 70%);
+      animation: curtain-sway 30s ease-in-out infinite;
+      animation-delay: -8s;
+    }
+
+    @keyframes curtain-sway {
+      0%, 100% { transform: translateX(0) skewX(0deg); }
+      50% { transform: translateX(80px) skewX(6deg); }
+    }
+
+    /* 4. Fine grid overlay */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -5;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 75% 60% at 50% 45%, #000 30%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 45%, #000 30%, transparent 85%);
+      pointer-events: none;
+    }
+
+    /* 5. Floating bokeh blobs */
+    .bokeh {
+      position: fixed;
+      border-radius: 50%;
+      z-index: -4;
+      pointer-events: none;
+      filter: blur(2px);
+      opacity: 0;
+      animation: bokeh-rise linear infinite;
+    }
+
+    @keyframes bokeh-rise {
+      0% {
+        transform: translateY(20vh) scale(0.6);
+        opacity: 0;
+      }
+      10% { opacity: 0.7; }
+      90% { opacity: 0.5; }
+      100% {
+        transform: translateY(-120vh) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* 6. Diagonal light beams */
+    .bg-beams {
+      position: fixed;
+      inset: 0;
+      z-index: -4;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.35;
+    }
+
+    .beam {
+      position: absolute;
+      top: -50%;
+      width: 1px;
+      height: 200%;
+      background: linear-gradient(180deg, transparent, rgba(255, 143, 171, 0.4), transparent);
+      transform: rotate(25deg);
+      animation: beam-drift 12s ease-in-out infinite;
+    }
+
+    .beam-1 { left: 20%; animation-delay: 0s; }
+    .beam-2 { left: 45%; animation-delay: -4s; opacity: 0.6; }
+    .beam-3 { left: 70%; animation-delay: -8s; opacity: 0.4; }
+
+    @keyframes beam-drift {
+      0%, 100% { transform: rotate(25deg) translateX(0); opacity: 0.1; }
+      50% { transform: rotate(25deg) translateX(60px); opacity: 0.6; }
+    }
+
+    /* 7. Vignette */
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+      background: radial-gradient(ellipse 110% 85% at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+    }
+
+    /* 8. Static noise grain */
+    .bg-noise {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    /* 9. Scanline shimmer */
+    .bg-scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+      opacity: 0.03;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.6) 0px,
+        rgba(255, 255, 255, 0.6) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      animation: scanline-move 8s linear infinite;
+    }
+
+    @keyframes scanline-move {
+      to { background-position: 0 3px; }
+    }
+
+    /* 10. Particle canvas */
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* ---------- AMBIENT ORBS ---------- */
     .ambient-orb {
       position: fixed;
       border-radius: 50%;
-      filter: blur(100px);
-      z-index: -1;
-      opacity: 0.5;
+      filter: blur(110px);
+      z-index: -3;
       pointer-events: none;
+      will-change: transform;
     }
 
     .orb-1 {
-      top: -10%;
-      left: 10%;
-      width: 40vw;
-      height: 40vh;
-      background: rgba(255, 71, 126, 0.2);
-      animation: float 12s ease-in-out infinite;
+      top: -12%;
+      left: 6%;
+      width: 42vw;
+      height: 42vh;
+      background: rgba(255, 71, 126, 0.22);
+      animation: float 14s ease-in-out infinite;
     }
 
     .orb-2 {
-      bottom: -10%;
-      right: 10%;
-      width: 35vw;
-      height: 35vh;
-      background: rgba(255, 143, 171, 0.15);
-      animation: float 15s ease-in-out infinite reverse;
+      bottom: -14%;
+      right: 4%;
+      width: 38vw;
+      height: 38vh;
+      background: rgba(255, 143, 171, 0.16);
+      animation: float 18s ease-in-out infinite reverse;
+    }
+
+    .orb-3 {
+      top: 38%;
+      left: 48%;
+      width: 30vw;
+      height: 30vh;
+      background: rgba(200, 60, 140, 0.10);
+      animation: float 22s ease-in-out infinite;
     }
 
     @keyframes float {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(50px, -50px) scale(1.1); }
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(50px, -50px) scale(1.12); }
       100% { transform: translate(0, 0) scale(1); }
     }
 
+    /* ---------- CONTENT ---------- */
     .container {
       width: min(1100px, 92%);
       margin: 0 auto;
@@ -98,22 +311,23 @@
       padding-bottom: 6rem;
     }
 
-    /* The new styled logo pill from your screenshot */
     .logo {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       padding: 6px 16px 6px 6px;
-      background-color: rgba(35, 25, 30, 0.6); /* Dark, slightly tinted background */
+      background-color: rgba(35, 25, 30, 0.6);
       border-radius: 50px;
       text-decoration: none;
-      transition: transform 0.3s ease, background-color 0.3s ease;
+      transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
       backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 143, 171, 0.08);
     }
 
     .logo:hover {
       transform: scale(1.03);
       background-color: rgba(45, 35, 40, 0.8);
+      border-color: rgba(255, 143, 171, 0.2);
     }
 
     .logo img {
@@ -126,8 +340,12 @@
     .logo-text {
       font-size: 1.1rem;
       font-weight: 600;
-      color: var(--text-dark);
       letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #ffffff 0%, #ffe4ed 40%, #ff8fab 70%, #ff477e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 6px rgba(255, 143, 171, 0.4));
     }
 
     .nav-links {
@@ -170,7 +388,6 @@
       margin-bottom: 5rem;
     }
 
-    /* Font matching the screenshot */
     .hero-section h1 {
       font-size: clamp(2.5rem, 6vw, 4rem);
       font-weight: 800;
@@ -180,21 +397,114 @@
       color: var(--text-dark);
     }
 
-    /* The 'awake' style gradient effect */
-    .hero-section h1 span {
-      background: linear-gradient(90deg, #ff8fab, #ff477e, #ffb3c6, #ff477e, #ff8fab);
+    /* ============================================ */
+    /* CLOUD GRADIENT — POWERFUL TEXT                */
+    /* ============================================ */
+    .cloud-wrapper {
+      position: relative;
+      display: inline-block;
+      isolation: isolate;
+    }
+
+    .cloud-wrapper::before {
+      content: 'powerful';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        135deg,
+        #ffffff 0%,
+        #ffc1d4 25%,
+        #ff477e 50%,
+        #ff8fab 75%,
+        #ffffff 100%
+      );
       background-size: 300% 300%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: spin-gradient 4s linear infinite;
-      filter: drop-shadow(0 0 15px rgba(255, 71, 126, 0.3));
+      filter: blur(18px) saturate(1.6);
+      opacity: 0.85;
+      animation: cloud-shift 6s ease-in-out infinite,
+                 cloud-breathe 4s ease-in-out infinite;
     }
 
-    @keyframes spin-gradient {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 300% 50%; }
+    .cloud-wrapper::after {
+      content: 'powerful';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        90deg,
+        #ffe4ed 0%,
+        #ff8fab 30%,
+        #ff477e 50%,
+        #ff8fab 70%,
+        #ffe4ed 100%
+      );
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: blur(6px);
+      opacity: 0.6;
+      animation: cloud-shift-reverse 5s ease-in-out infinite;
     }
+
+    .cloud-text {
+      position: relative;
+      display: inline-block;
+      background: linear-gradient(
+        135deg,
+        #ffffff 0%,
+        #fce4ec 12%,
+        #ffc1d4 25%,
+        #ff8fab 40%,
+        #ff477e 55%,
+        #ff8fab 70%,
+        #ffc1d4 85%,
+        #ffffff 100%
+      );
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: cloud-shift 6s ease-in-out infinite,
+                 cloud-pulse 3s ease-in-out infinite;
+      filter: drop-shadow(0 0 25px rgba(255, 71, 126, 0.45))
+              drop-shadow(0 0 60px rgba(255, 143, 171, 0.25));
+    }
+
+    @keyframes cloud-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes cloud-shift-reverse {
+      0% { background-position: 100% 50%; }
+      50% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    @keyframes cloud-breathe {
+      0%, 100% { opacity: 0.7; filter: blur(18px) saturate(1.6); }
+      50% { opacity: 1; filter: blur(22px) saturate(2); }
+    }
+
+    @keyframes cloud-pulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 25px rgba(255, 71, 126, 0.45))
+                drop-shadow(0 0 60px rgba(255, 143, 171, 0.25));
+      }
+      50% {
+        filter: drop-shadow(0 0 35px rgba(255, 71, 126, 0.7))
+                drop-shadow(0 0 80px rgba(255, 143, 171, 0.45))
+                drop-shadow(0 0 120px rgba(255, 143, 171, 0.2));
+      }
+    }
+
+    /* ============================================ */
 
     .hero-section p {
       color: var(--text-muted);
@@ -219,7 +529,8 @@
       overflow: hidden;
       border: 1px solid var(--border);
       background: rgba(255, 143, 171, 0.03);
-      box-shadow: 0 8px 24px -10px rgba(255, 71, 126, 0.25);
+      box-shadow: 0 8px 24px -10px rgba(255, 71, 126, 0.25),
+                  0 0 0 1px rgba(255, 255, 255, 0.02) inset;
     }
 
     .product-banner img {
@@ -229,7 +540,22 @@
       object-fit: cover;
     }
 
-    /* ---------- PRICING CARD ---------- */
+    /* ---------- PRICING SECTION ---------- */
+    .pricing-section {
+      scroll-margin-top: 2rem;
+      padding-top: 2rem;
+      padding-bottom: 4rem;
+    }
+
+    .pricing-heading {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-dark);
+      margin-bottom: 2.5rem;
+    }
+
     .pricing-grid {
       display: flex;
       justify-content: center;
@@ -237,29 +563,31 @@
     }
 
     .card {
-      background: var(--surface);
+      background: linear-gradient(180deg, rgba(20, 20, 23, 0.92) 0%, rgba(12, 12, 14, 0.96) 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 2.5rem 1.8rem 1.8rem;
       text-align: left;
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6),
+                  0 0 0 1px rgba(255, 255, 255, 0.02) inset;
       width: 100%;
-      max-width: 350px;
+      max-width: 420px;
       display: flex;
       flex-direction: column;
       transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       position: relative;
+      backdrop-filter: blur(8px);
     }
 
-    /* Card Hover Lift & Glow */
     .card:hover {
       transform: translateY(-10px) scale(1.02);
-      box-shadow: 0 25px 50px -12px rgba(255, 71, 126, 0.2);
+      box-shadow: 0 25px 50px -12px rgba(255, 71, 126, 0.22),
+                  0 0 0 1px rgba(255, 143, 171, 0.12) inset;
       border-color: rgba(255, 143, 171, 0.3);
     }
 
     .card-header {
-      margin-bottom: 1rem;
+      margin-bottom: 0.5rem;
     }
 
     .card-title {
@@ -268,17 +596,40 @@
       color: var(--text-dark);
     }
 
-    /* Added Text Below Title */
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .price-tag {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #ffffff 0%, #ffc1d4 40%, #ff477e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 71, 126, 0.35));
+    }
+
+    .price-period {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
     .card-description {
       color: var(--text-muted);
       font-size: 0.9rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
       line-height: 1.4;
     }
 
     .card-features {
       list-style: none;
-      margin-bottom: 2rem;
+      margin-bottom: 1.8rem;
       display: flex;
       flex-direction: column;
       gap: 0.8rem;
@@ -297,7 +648,56 @@
       font-size: 0.8rem;
     }
 
-    /* Pink Buy Button with Pulse */
+    /* ---------- PAYMENT METHODS ---------- */
+    .payment-block {
+      margin-bottom: 1.8rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .payment-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .payment-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .payment-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      padding: 0.45rem 0.75rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      transition: 0.3s;
+    }
+
+    .payment-list li:hover {
+      background: rgba(255, 143, 171, 0.07);
+      border-color: rgba(255, 143, 171, 0.2);
+      transform: translateX(4px);
+    }
+
+    .payment-list i {
+      width: 20px;
+      text-align: center;
+      font-size: 1rem;
+      color: var(--pink-primary);
+      filter: drop-shadow(0 0 5px rgba(255, 143, 171, 0.4));
+    }
+
     .btn {
       width: 100%;
       padding: 0.9rem;
@@ -324,7 +724,7 @@
       70% { box-shadow: 0 0 0 10px rgba(255, 143, 171, 0); }
       100% { box-shadow: 0 0 0 0 rgba(255, 143, 171, 0); }
     }
-    
+
     .btn:hover {
       background: var(--pink-hover);
       transform: translateY(-2px);
@@ -332,7 +732,6 @@
       box-shadow: 0 10px 20px -5px rgba(255, 107, 142, 0.4);
     }
 
-    /* Button Shine Effect */
     .btn::after {
       content: '';
       position: absolute;
@@ -351,14 +750,33 @@
 </head>
 <body>
 
-  <!-- Background Effects -->
+  <!-- ===== BACKGROUND LAYERS ===== -->
+  <div class="bg-aurora"></div>
+  <div class="bg-conic"></div>
+  <div class="bg-curtains">
+    <div class="curtain curtain-1"></div>
+    <div class="curtain curtain-2"></div>
+    <div class="curtain curtain-3"></div>
+  </div>
+  <div class="bg-grid"></div>
+  <div class="bg-beams">
+    <div class="beam beam-1"></div>
+    <div class="beam beam-2"></div>
+    <div class="beam beam-3"></div>
+  </div>
+  <canvas id="particles"></canvas>
+  <div class="bg-vignette"></div>
+  <div class="bg-scanlines"></div>
+  <div class="bg-noise"></div>
+
   <div class="ambient-orb orb-1"></div>
   <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+
+  <!-- Bokeh blobs injected by JS -->
 
   <div class="container">
-    <!-- HEADER -->
     <header>
-      <!-- Updated Logo Pill -->
       <a href="#" class="logo">
         <img src="https://i.imgur.com/R3LT4eu.png" alt="getsols logo" />
         <span class="logo-text">getsols.xyz</span>
@@ -369,24 +787,34 @@
       </nav>
     </header>
 
-    <!-- HERO -->
-    <section class="hero-section" id="pricing">
-      <h1>sol is too <span>powerful</span><br>to be free.</h1>
+    <section class="hero-section">
+      <h1>
+        sol is too <span class="cloud-wrapper"><span class="cloud-text">powerful</span></span><br>
+        to be free.
+      </h1>
       <p>highest quality cheap scripts for many games.</p>
       <span class="highlight-text">getsols is the highest</span>
 
-      <!-- Product Banner (above card) -->
       <div class="product-banner">
         <img src="https://i.imgur.com/Sh0JT5i.png" alt="Product preview" />
       </div>
+    </section>
 
-      <!-- CARD -->
+    <!-- PRICING SECTION -->
+    <section class="pricing-section" id="pricing">
+      <h2 class="pricing-heading">Pricing</h2>
+
       <div class="pricing-grid">
         <div class="card">
           <div class="card-header">
             <div class="card-title">sol keys</div>
           </div>
-          
+
+          <div class="price-row">
+            <span class="price-tag">$4</span>
+            <span class="price-period">lifetime</span>
+          </div>
+
           <div class="card-description">
             Get instant access to our premium undetected scripts. Works flawlessly on all supported games.
           </div>
@@ -397,11 +825,149 @@
             <li><i class="fas fa-check"></i> Instant Delivery</li>
           </ul>
 
+          <div class="payment-block">
+            <div class="payment-label">Supported Payments</div>
+            <ul class="payment-list">
+              <li><i class="fab fa-paypal"></i> PayPal</li>
+              <li><i class="fas fa-gift"></i> Robux / PayPal Giftcard</li>
+              <li><i class="fas fa-cube"></i> Robux</li>
+              <li><i class="fab fa-bitcoin"></i> Crypto</li>
+            </ul>
+          </div>
+
           <a href="https://getsols.xyz/buy" class="btn">Buy</a>
         </div>
       </div>
     </section>
   </div>
+
+  <!-- ===== BACKGROUND SCRIPT ===== -->
+  <script>
+    (function () {
+      /* ---------- BOKEH BLOBS ---------- */
+      const bokehColors = [
+        'rgba(255, 143, 171, 0.5)',
+        'rgba(255, 71, 126, 0.45)',
+        'rgba(255, 200, 215, 0.4)',
+        'rgba(200, 60, 140, 0.35)'
+      ];
+
+      function spawnBokeh() {
+        const el = document.createElement('div');
+        el.className = 'bokeh';
+        const size = Math.random() * 60 + 20;
+        const color = bokehColors[Math.floor(Math.random() * bokehColors.length)];
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.bottom = '-10vh';
+        el.style.background = `radial-gradient(circle at 35% 35%, ${color}, transparent 70%)`;
+        el.style.animationDuration = (Math.random() * 18 + 18) + 's';
+        el.style.animationDelay = (Math.random() * -30) + 's';
+        document.body.appendChild(el);
+      }
+
+      for (let i = 0; i < 18; i++) spawnBokeh();
+
+      /* ---------- PARTICLE FIELD WITH CONNECTIONS ---------- */
+      const canvas = document.getElementById('particles');
+      const ctx = canvas.getContext('2d');
+      let width, height, particles = [];
+      const PINK = '255, 143, 171';
+      const PINK_DEEP = '255, 71, 126';
+      const WHITE = '255, 255, 255';
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function createParticles() {
+        const count = Math.min(120, Math.floor((width * height) / 16000));
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          const roll = Math.random();
+          const isPink = roll > 0.35;
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.8 + 0.4,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: (Math.random() - 0.5) * 0.25,
+            alpha: Math.random() * 0.45 + 0.1,
+            color: isPink ? (Math.random() > 0.5 ? PINK : PINK_DEEP) : WHITE,
+            twinkle: Math.random() * Math.PI * 2,
+            twinkleSpeed: Math.random() * 0.025 + 0.005
+          });
+        }
+      }
+
+      const LINK_DIST = 110;
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Draw connecting lines first
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i < particles.length; i++) {
+          const a = particles[i];
+          for (let j = i + 1; j < particles.length; j++) {
+            const b = particles[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < LINK_DIST) {
+              const opacity = (1 - dist / LINK_DIST) * 0.12;
+              ctx.strokeStyle = `rgba(255, 143, 171, ${opacity})`;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Draw particles
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.twinkle += p.twinkleSpeed;
+
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+          if (p.y < -10) p.y = height + 10;
+          if (p.y > height + 10) p.y = -10;
+
+          const a = p.alpha * (0.6 + 0.4 * Math.sin(p.twinkle));
+
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 6);
+          grad.addColorStop(0, `rgba(${p.color}, ${a})`);
+          grad.addColorStop(1, `rgba(${p.color}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = `rgba(${p.color}, ${Math.min(1, a * 1.6)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', () => {
+        resize();
+        createParticles();
+      });
+
+      resize();
+      createParticles();
+      draw();
+    })();
+  </script>
 
 </body>
 </html>
